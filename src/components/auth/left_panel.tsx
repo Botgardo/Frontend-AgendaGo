@@ -1,4 +1,5 @@
 import Button from "@/src/components/ui/Button"
+import Link from "next/link"
 
 export default function LeftPanel() {
     return (
@@ -10,7 +11,7 @@ export default function LeftPanel() {
                                     bg-size-[40px_40px]
                                     mask-image-[radial-gradient(ellipse_80%_80%_at_50%_50%,black_30%,transparent_100%)]"></div>
 
-                <div className="font-sora font-extrabold text-2xl text-white relative z-10">Agenda<span className="text-purple-soft">Go</span></div>
+                <Link href="/"><div className="font-sora font-extrabold text-2xl text-white relative z-10">Agenda<span className="text-purple-soft">Go</span></div></Link>
 
                 <div className="relative z-10">
                     <h2 className="font-sora text-[2rem] font-extrabold leading-[1.15] tracking-[-0.8px] text-white mb-5">Tu agenda,<br/><em className="not-italic bg-[linear-gradient(90deg,#A855F7,#C4B5FD)] bg-clip-text text-transparent">siempre disponible.</em></h2>

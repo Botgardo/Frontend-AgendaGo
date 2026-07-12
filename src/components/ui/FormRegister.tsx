@@ -1,105 +1,105 @@
 'use client'
 import Button from "@/src/components/ui/Button"
 import "@/src/styles/forms.css"
-import { useEffect, useState } from "react"
+import { useActionState, useState } from "react"
+import { actions } from "@/src/actions"
+import {type FormState} from "@/src/validations/auth"
+import FormError from "./FormError"
 
 type FormRegisterProps = {
 setActiveTab: (tab: "login" | "register") => void;
 }
 
+const INITIAL_FORM_STATE: FormState = {
+    success: false,
+    message: undefined,
+    data: {
+        firstName: undefined,
+        lastName: undefined,
+        businessName: undefined,
+        email: undefined,
+        password: undefined,
+    },
+    zodErrors: null,
+}
+
+
 export default function FormRegister({ setActiveTab }: FormRegisterProps) {
-    const [firstName, setName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [email, setEmail] = useState("");
-    const [bussines, setBussines] = useState("");
-    const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+    const [formState, formAction] = useActionState(actions.auth.registerUserAction, INITIAL_FORM_STATE);
 
-    useEffect(() => {
-      const prefill = sessionStorage.getItem("prefillEmail")
-      if (prefill) {
-        setEmail(prefill)
-        sessionStorage.removeItem("prefillEmail") // ← opcional: se consume una sola vez
-      }
-    }, [])
-
-
+    const prevEmail = sessionStorage.getItem("prefillEmail") || "";
+    const [email, setEmail] = useState(prevEmail);
 
     return (
-                <div className="block" id="view-register">
-                    <div id="register-form-content">
+                <div className="block">
+                    <div>
                         <div className="form-header">
                             <h1>Crea tu cuenta</h1>
                             <p>Empieza gratis. Sin tarjeta de crédito.</p>
                         </div>
 
-                        <div className="field field-row">
-                            <div>
-                                <label>Nombre</label>
+                        <form action={formAction}>
+                            <div className="field field-row">
+                                <div>
+                                    <label>Nombre</label>
+                                    <div className="field-wrap">
+                                        <span className="field-icon">👤</span>
+                                        <input defaultValue={formState.data?.firstName} name="reg-firstName" type="text" placeholder="Ana" autoComplete="given-firstName" />
+                                    </div>
+                                    <FormError error={formState.zodErrors?.firstName} />
+                                </div>
+                                <div>
+                                    <label>Apellido</label>
+                                    <div className="field-wrap">
+                                        <span className="field-icon">👤</span>
+                                        <input defaultValue={formState.data?.lastName} name="reg-lastName" type="text" placeholder="García" autoComplete="family-firstName" />
+                                    </div>
+                                    <FormError error={formState.zodErrors?.lastName} />
+                                </div>
+                            </div>
+
+                            <div className="field">
+                                <label>Nombre de tu negocio</label>
                                 <div className="field-wrap">
-                                    <span className="field-icon">👤</span>
-                                    <input value={firstName} onChange={(e) => setName(e.target.value)} type="text" id="reg-firstName" placeholder="Ana" autoComplete="given-firstName" />
+                                <span className="field-icon">🏪</span>
+                                <input defaultValue={formState.data?.businessName} name="reg-bizName" type="text" placeholder="BarberPro Ensenada" />
                                 </div>
-                                <div className="field-err" id="reg-firstName-err">Ingresa tu nombre.</div>
+                                <FormError error={formState.zodErrors?.businessName} />
                             </div>
-                            <div>
-                                <label>Apellido</label>
+
+                            <div className="field">
+                                <label>Correo electrónico</label>
                                 <div className="field-wrap">
-                                    <span className="field-icon">👤</span>
-                                    <input value={lastName} onChange={(e) => setLastName(e.target.value)} type="text" id="reg-last" placeholder="García" autoComplete="family-firstName" />
+                                    <span className="field-icon">✉️</span>
+                                    <input defaultValue={email} onChange={(e) => setEmail(e.target.value)} name="reg-email" type="email" placeholder="ana@mibarberia.com" autoComplete="email" />
                                 </div>
-                                <div className="field-err" id="reg-last-err">Ingresa tu apellido.</div>
+                                <FormError error={formState.zodErrors?.email} />
                             </div>
-                        </div>
 
-                        <div className="field">
-                            <label>Nombre de tu negocio</label>
-                            <div className="field-wrap">
-                            <span className="field-icon">🏪</span>
-                            <input value={bussines} onChange={(e) => setBussines(e.target.value)} type="text" id="reg-biz" placeholder="BarberPro Ensenada" />
-                            </div>
-                            <div className="field-err" id="reg-biz-err">Ingresa el nombre de tu negocio.</div>
-                        </div>
-
-                        <div className="field">
-                            <label>Correo electrónico</label>
-                            <div className="field-wrap">
-                                <span className="field-icon">✉️</span>
-                                <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" id="reg-email" placeholder="ana@mibarberia.com" autoComplete="email" />
-                            </div>
-                            <div className="field-err" id="reg-email-err">Ingresa un correo válido.</div>
-                        </div>
-
-                        <div className="field">
-                            <label>Contraseña</label>
-                            <div className="field-wrap">
-                                <span className="field-icon">🔒</span>
-                                <input value={password} onChange={(e) => setPassword(e.target.value)} type={showPassword ? "text" : "password"} id="reg-pw" placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
-                                <button className="pw-toggle"  type="button" onClick={() => setShowPassword(!showPassword)}>
-                                    {showPassword ? "🔒" : "👁"}
-                                </button>
-                            </div>
-                            <div className="pw-strength" id="pw-strength">
-                                <div className="strength-bar">
-                                    <div className="strength-seg" id="s1"></div>
-                                    <div className="strength-seg" id="s2"></div>
-                                    <div className="strength-seg" id="s3"></div>
-                                    <div className="strength-seg" id="s4"></div>
+                            <div className="field">
+                                <label>Contraseña</label>
+                                <div className="field-wrap">
+                                    <span className="field-icon">🔒</span>
+                                    <input defaultValue={formState.data?.password} name="reg-password" type={showPassword ? "text" : "password"} placeholder="Mínimo 8 caracteres" autoComplete="new-password" />
+                                    <button className="pw-toggle"  type="button" onClick={() => setShowPassword(!showPassword)}>
+                                        {showPassword ? "🔒" : "👁"}
+                                    </button>
                                 </div>
-                                <div className="strength-label" id="strength-label"></div>
+                                <FormError error={formState.zodErrors?.password} />
                             </div>
-                            <div className="field-err" id="reg-pw-err">Mínimo 8 caracteres.</div>
-                        </div>
 
-                        <div className="terms-row">
-                            <input type="checkbox" id="terms" />
-                            <label htmlFor="terms">
-                            Acepto los <a href="#">Términos de uso</a> y la
-                            <a href="#">Política de privacidad</a> de AgendaGo.
-                            </label>
-                        </div>
+                            <div className="terms-row">
+                                <input type="checkbox" />
+                                <label htmlFor="terms">
+                                Acepto los <a href="#">Términos de uso</a> y la
+                                <a href="#">Política de privacidad</a> de AgendaGo.
+                                </label>
+                            </div>
 
-                        <Button className="btn-submit" text="Crear cuenta gratis"/>
+                            <Button className="btn-submit" type="submit" text="Crear cuenta gratis"/>
+                        </form>
+
 
                         <div className="switch-link">
                             ¿Ya tienes cuenta? <button onClick={() => setActiveTab("login")}>Inicia sesión</button>

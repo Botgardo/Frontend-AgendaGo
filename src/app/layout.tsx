@@ -19,11 +19,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${sora.variable} ${inter.variable}`}>
-      <head>
-      </head>
       <body >
         {/*Aqui va todo el contenido de la pagina */}
-        <main>
+        <main >
           {children}
         </main>
       </body>
